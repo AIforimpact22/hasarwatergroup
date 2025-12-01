@@ -1,5 +1,5 @@
 import os
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 import pandas as pd
@@ -214,7 +214,7 @@ def render_samples_section() -> None:
         st.info("No samples match the current filters.")
         return
 
-    st.dataframe(samples_df, use_container_width=True, hide_index=True)
+    st.dataframe(samples_df, width="stretch", hide_index=True)
 
     csv = samples_df.to_csv(index=False).encode("utf-8")
     st.download_button(
@@ -241,7 +241,7 @@ def render_labs_section() -> None:
         st.info("No labs yet.")
         return
 
-    st.dataframe(labs_df, use_container_width=True, hide_index=True)
+    st.dataframe(labs_df, width="stretch", hide_index=True)
 
 
 def _maybe_float(val: str) -> Optional[float]:
@@ -278,7 +278,7 @@ def render_add_lab_form() -> None:
             st.error("Lab name is required.")
             return
 
-        now = datetime.utcnow().isoformat(timespec="seconds")
+        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
         params = {
             "lab_name": lab_name.strip(),
             "org_code": None,
@@ -364,7 +364,7 @@ def render_add_sample_form() -> None:
 
         col_date, col_time = st.columns(2)
         sample_date = col_date.date_input("Sample date *", value=date.today())
-        sample_time = col_time.time_input("Sample time *", value=datetime.utcnow().time())
+        sample_time = col_time.time_input("Sample time *", value=datetime.now(timezone.utc).time())
 
         notes = st.text_area("Notes", height=80)
         submitted = st.form_submit_button("Save sample")
@@ -386,7 +386,7 @@ def render_add_sample_form() -> None:
             return
 
         sample_dt = datetime.combine(sample_date, sample_time).isoformat(timespec="seconds")
-        now = datetime.utcnow().isoformat(timespec="seconds")
+        now = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
         params = {
             "location_id": _maybe_text(location_id),
